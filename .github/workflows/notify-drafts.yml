@@ -1,0 +1,22 @@
+name: Synchronize draft repository
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  notify:
+    # Only run in the public repo, not in the private mirror.
+    if: github.repository == 'UT-InfraAI/ut-infraai.github.io'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger draft synchronization
+        env:
+          GH_TOKEN: ${{ secrets.DRAFTS_SYNC_TOKEN }}
+        run: |
+          gh api --method POST \
+            repos/UT-InfraAI/infraai-blog-drafts/dispatches \
+            -f event_type=upstream-updated
