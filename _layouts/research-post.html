@@ -1,0 +1,105 @@
+---
+layout: default
+---
+{%- comment -%}
+  A long-form research post: a title band, an author / affiliation / date row,
+  a contents list built from the h2s, and sans-serif prose. Tags are not shown.
+{%- endcomment -%}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300;0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="{{ '/assets/css/research-post.css' | relative_url }}">
+<article class="rp">
+  <header class="rp-band">
+    <div class="rp-band-inner">
+      <div class="rp-band-top">
+        <a class="rp-back" href="{{ '/' | relative_url }}"><span aria-hidden="true">←</span> All posts</a>
+        {% if page.logo_include %}{% include {{ page.logo_include }} %}{% endif %}
+      </div>
+      <h1>{{ page.title_markdown | default: page.title | escape | markdownify | remove: '<p>' | remove: '</p>' | strip }}</h1>
+      {% if page.description %}<p class="rp-subtitle">{{ page.description | escape }}</p>{% endif %}
+    </div>
+  </header>
+  <dl class="rp-meta">
+    {% if page.authors %}<div><dt>Authors</dt><dd>{% for a in page.authors %}{% if a.url %}<a href="{{ a.url }}">{{ a.name | escape }}</a>{% else %}{{ a.name | escape }}{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}</dd></div>
+    {% elsif page.author %}<div><dt>Author</dt><dd>{% if page.author_url %}<a href="{{ page.author_url }}">{{ page.author | escape }}</a>{% else %}{{ page.author | escape }}{% endif %}</dd></div>{% endif %}
+    {% if page.affiliation %}<div><dt>Affiliation</dt><dd>{{ page.affiliation | escape }}</dd></div>{% endif %}
+    <div><dt>Published</dt><dd><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%B %-d, %Y' }}</time></dd></div>
+  </dl>
+  <div class="rp-body">
+    <nav class="rp-toc" aria-label="Contents"><div class="rp-toc-inner"><p>Contents</p><ol></ol></div></nav>
+    <div class="prose rp-prose">
+      {{ content }}
+    </div>
+  </div>
+  <div class="rp-end"><a href="{{ '/' | relative_url }}"><span aria-hidden="true">←</span> Back to all posts</a></div>
+</article>
+<script>
+  (function () {
+    /* Group citations that touch: [1][2][3] -> [1, 2, 3]. */
+    function isRef(n) { return n && n.nodeType === 1 && n.matches('sup[role="doc-noteref"]'); }
+    document.querySelectorAll('.rp-prose sup[role="doc-noteref"]').forEach(function (sup) {
+      var next = sup.nextSibling;
+      while (next && next.nodeType === 3 && !next.textContent.trim()) next = next.nextSibling;
+      if (isRef(next)) { sup.classList.add("rp-cite-more"); next.classList.add("rp-cite-cont"); }
+    });
+  })();
+  (function () {
+    /* Contents: sections (h2) in the margin; a section's subsections (h3, then h4) unfold
+       when it is clicked or scrolled into, and fold again when the reader moves on. */
+    var root = document.querySelector(".rp-toc ol");
+    var prose = document.querySelector(".rp-prose");
+    if (!root || !prose) return;
+    var heads = [].slice.call(prose.querySelectorAll(":scope > h2, :scope > h3, :scope > h4")).filter(function (h) { return h.id; });
+    if (!heads.length) return;
+    var items = [], stack = [{ level: 1, list: root, li: null }];
+    heads.forEach(function (h) {
+      var level = +h.tagName[1];
+      while (stack.length > 1 && stack[stack.length - 1].level >= level) stack.pop();
+      var parent = stack[stack.length - 1];
+      if (!parent.list) {
+        var wrap = document.createElement("div"); wrap.className = "rp-toc-sub";
+        var inner = document.createElement("div");
+        parent.list = document.createElement("ol");
+        inner.appendChild(parent.list); wrap.appendChild(inner); parent.li.appendChild(wrap);
+        parent.li.classList.add("has-sub");
+      }
+      var li = document.createElement("li"), a = document.createElement("a");
+      li.className = "rp-toc-l" + level;
+      a.href = "#" + h.id;
+      var t = h.textContent.replace(/^\d+\.\s*/, "");
+      a.textContent = level === 2 ? t.replace(/:.*$/, "") : t;
+      li.appendChild(a); parent.list.appendChild(li);
+      var item = { h: h, a: a, li: li, parent: parent.li ? parent.item : null };
+      items.push(item);
+      stack.push({ level: level, list: null, li: li, item: item });
+    });
+    function chain(it) { var out = []; while (it) { out.push(it); it = it.parent; } return out; }
+    var current = null, pinned = null, pinTimer = null;
+    function setOpen(active) {
+      var keep = chain(active);
+      items.forEach(function (it) {
+        it.a.classList.toggle("on", it === active);
+        it.li.classList.toggle("open", keep.indexOf(it) >= 0);
+      });
+    }
+    function update() {
+      if (pinned) return;
+      var cur = null;
+      items.forEach(function (it) { if (it.h.getBoundingClientRect().top < 140) cur = it; });
+      if (cur !== current) { current = cur; setOpen(cur); }
+    }
+    items.forEach(function (it) {
+      it.a.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        pinned = it; current = it; setOpen(it);
+        it.h.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+        history.replaceState(null, "", "#" + it.h.id);
+        clearTimeout(pinTimer);
+        pinTimer = setTimeout(function () { pinned = null; update(); }, 900);
+      });
+    });
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+  })();
+</script>
