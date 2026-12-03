@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="{{ site.lang | default: 'en' }}">
   <head>
+    <!-- Google tag for GA4, from the data stream's "Install manually" instructions -->
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W7HTH33T"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {% assign page_description = page.description | default: site.description %}
