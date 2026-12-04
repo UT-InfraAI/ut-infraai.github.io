@@ -67,7 +67,7 @@ layout: default
       var li = document.createElement("li"), a = document.createElement("a");
       li.className = "rp-toc-l" + level;
       a.href = "#" + h.id;
-      var t = h.textContent.replace(/^\d+\.\s*/, "");
+      var t = h.textContent.replace(/^\d+(\.\d+)*\.?\s+/, "");
       a.textContent = level === 2 ? t.replace(/:.*$/, "") : t;
       li.appendChild(a); parent.list.appendChild(li);
       var item = { h: h, a: a, li: li, parent: parent.li ? parent.item : null };
