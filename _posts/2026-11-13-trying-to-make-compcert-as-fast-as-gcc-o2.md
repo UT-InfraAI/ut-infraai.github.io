@@ -1,15 +1,23 @@
 ---
-layout: post
+layout: research-post
 title: "Can a formally-verified C compiler be as performant as gcc -O2?"
 title_markdown: "Can a formally-verified C compiler be as performant as `gcc -O2`?"
 date: 2026-11-13
 categories: compilers systems
 description: "What happens when you write 15,000 lines of Rocq code trying to close the 28% performance gap between a formally verified compiler and the industry-standard GCC."
-author: Aananth V
+author: "Aananth V"
+authors:
+  - name: "Aananth V"
+    url: "https://aananth.dev"
+affiliation: "The University of Texas at Austin"
 tags: [Compilers, Formal verification]
 image: /assets/posts/compcert-gcc-o2/cover.png
 image_alt: "A C program passes through CompCert to become x86-64 assembly, with machine-checked proofs."
 math: true
+citation_references:
+  - "citation_title=Finding and Understanding Bugs in C Compilers; citation_author=Yang, X.; citation_author=Chen, Y.; citation_author=Eide, E.; citation_author=Regehr, J.; citation_publication_date=2011; citation_conference_title=ACM SIGPLAN Conference on Programming Language Design and Implementation (PLDI); citation_doi=10.1145/1993498.1993532"
+  - "citation_title=Compiler Validation via Equivalence Modulo Inputs; citation_author=Le, V.; citation_author=Afshari, M.; citation_author=Su, Z.; citation_publication_date=2014; citation_conference_title=ACM SIGPLAN Conference on Programming Language Design and Implementation (PLDI); citation_doi=10.1145/2594291.2594334"
+  - "citation_title=Toward Understanding Compiler Bugs in GCC and LLVM; citation_author=Sun, C.; citation_author=Le, V.; citation_author=Zhang, Q.; citation_author=Su, Z.; citation_publication_date=2016; citation_conference_title=ACM SIGSOFT International Symposium on Software Testing and Analysis (ISSTA); citation_doi=10.1145/2931037.2931074"
 ---
 
 <style>
@@ -190,7 +198,14 @@ math: true
 .asm-op      { color: #d73a49; font-weight: 600; }
 .asm-reg     { color: #005cc5; }
 .asm-num     { color: #0086b3; }
+.rp h1 code { font: 600 .86em var(--rp-mono); letter-spacing: -.02em; }
+.cp-cover { margin: 0 0 2em; }
+.cp-cover img { display: block; width: 100%; height: auto; border-radius: 6px; }
 </style>
+
+<figure class="cp-cover">
+  <img src="{{ '/assets/posts/compcert-gcc-o2/cover.png' | relative_url }}" alt="A C program passes through CompCert to become x86-64 assembly, with machine-checked proofs." width="1920" height="1080">
+</figure>
 
 CompCert ([GitHub](https://github.com/AbsInt/CompCert)) is a *formally verified* C compiler written in Rocq and OCaml. Like `gcc` or `clang`, it compiles C to assembly and optimizes the program to be faster along the way; the difference is that CompCert *proves* that those optimizations preserve the program's behavior under its formal semantics. You feed a C program into the front end, and it transforms the program through a sequence of optimizations and intermediate representations all the way down to x86-64 assembly code. Each of these transformations in the verified pipeline, also called passes in compiler jargon, is implemented in Rocq or checked by a verified validator, and proved to preserve the program's behavior under CompCert's *formal semantics* of C and x86-64: precise mathematical definitions of what a C program means and what each x86-64 instruction does. At the end, a machine-checked theorem ensures that the generated assembly preserves an allowed behavior of the source C program, provided the source has no undefined behavior under these semantics.[^scope] This makes CompCert particularly suitable for safety-critical software where correctness is just as important as performance, since mainstream compilers such as GCC and LLVM have been shown to silently generate wrong code.[^csmith][^emi][^sun]
 
@@ -207,8 +222,6 @@ I wanted to know whether these semantic restrictions actually explain why CompCe
 2. Could AI agents find, implement, and *prove* those transformations in Rocq without any human intervention? (Recent progress in math suggests yes...)
 
 All of our passes, proofs, and benchmarking scripts are available at [github.com/UT-InfraAI/CompCert](https://github.com/UT-InfraAI/CompCert/tree/v3.18).
-
----
 
 ## 1. Testing the Folk Theory: Is It the Semantic Model?
 
@@ -237,8 +250,6 @@ However, this is not what we see. Even after restricting these flags in `gcc -O2
   <div id="fig1-bars"></div>
   <div id="fig1-caption" class="fig-caption"></div>
 </div>
-
----
 
 ## 2. Assembly Surgery: So where does the time actually go?
 
@@ -337,8 +348,6 @@ sqrtsd  %xmm3, %xmm3            # computes sqrt at full hardware throughput
 
 This results in a 40% speedup for [`nbody`](https://github.com/AbsInt/CompCert-small-tests/blob/main/c/nbody.c) when `sqrt` is compiled to CompCert's `__builtin_sqrt`. (With the false dependency, that version was even slower than stock CompCert's 132 ms libm call.)
 
----
-
 ## 3. How CompCert Proves Compiler Passes
 
 Before asking AI agents to write new transformations, let's try to understand how CompCert proves that the transformations are correct. Every pass in CompCert comes with a mathematical proof written in Rocq that proves that the transformed code behaves identically to the original program. There are two fundamentally different approaches that CompCert uses, and each comes with distinct engineering trade-offs.
@@ -375,8 +384,6 @@ $$\begin{gathered}\forall f \, f', \quad \texttt{check_function}(f, f') = \textt
 
 When you compile a C program, CompCert runs the validator to guarantee that the transformation is correct for that specific program. Since the validator is mathematically proven never to return `OK` on an invalid rewrite, an untrusted oracle cannot compromise correctness. If the oracle is buggy and suggests a broken transformation, the validator is guaranteed to reject it, and the compiler either falls back to the original code or reports a compilation error. Most of the passes we implemented in this project used this architecture.
 
----
-
 ## 4. Scaling Verified Passes with Coding Agents
 
 Once we identified which passes we needed to implement ([Section 2](#2-assembly-surgery-so-where-does-the-time-actually-go)), we used coding agents to scale the generation and verification of optimization passes. Each optimization was assigned to an agent in an isolated git worktree. Every change made by the agent had to compile cleanly across all target architectures and pass CompCert's regression test suite. The proofs also had to introduce zero `Admitted` proofs or unapproved `Axiom` declarations.
@@ -394,8 +401,6 @@ We implemented 5 new passes as well as improvements to existing passes:
 | **[CSE](https://github.com/UT-InfraAI/CompCert/blob/v3.18/backend/CSE.v) + [Deadcode](https://github.com/UT-InfraAI/CompCert/blob/v3.18/backend/Deadcode.v)** (RTL, refined) | Disjoint alias analysis; byte-load merging (`Mint64u`) | [`siphash24`](https://github.com/AbsInt/CompCert-small-tests/blob/main/c/siphash24.c) -21%, [`sha3`](https://github.com/AbsInt/CompCert-small-tests/blob/main/c/sha3.c) -18% |
 | **[Loadop](https://github.com/UT-InfraAI/CompCert/blob/v3.18/backend/Loadop.v) + [x86 Asm](https://github.com/UT-InfraAI/CompCert/blob/v3.18/x86/Asm.v)** (Linear/Asm) | Fuses loads into memory operands; zero-extending shifts | [`gemm`](https://github.com/MatthiasJReisinger/PolyBenchC-4.2.1/blob/master/linear-algebra/blas/gemm/gemm.c) -9%, [`nsievebits`](https://github.com/AbsInt/CompCert-small-tests/blob/main/c/nsievebits.c) -6% |
 | **[Pure libm Builtins](https://github.com/UT-InfraAI/CompCert/blob/v3.18/common/Builtins0.v)** (C/common) | Rewrites `sqrt`/`fabs`; treats 50 math calls as pure for CSE | [`nbody`](https://github.com/AbsInt/CompCert-small-tests/blob/main/c/nbody.c) -17%, [`perlin`](https://github.com/AbsInt/CompCert-small-tests/blob/main/c/perlin.c) -15% |
-
----
 
 ## 5. From Isolated Wins to a Full Pipeline
 
@@ -466,8 +471,6 @@ Why did `LICM` initially fail to hoist the row base addresses `C[i]`, `A[i]`, an
 
 For v1, we extended `LICM.v` to hoist dependent chains of invariant operations, and we built `IVwiden.v` to widen 32-bit loop indices into 64-bit induction variables. Together, those two passes cut `gemm` runtime by nearly half (from `1.96 s` down to `1.05 s`) and dropped our PolyBench geomean from `0.845x` to `0.738x`.
 
----
-
 ## 6. The Human Gate: When Proofs Cannot Save You
 
 In CompCert, the transformations are formally verified using Rocq. If an agent makes a mistake in the transformations, say `Loadfwd` or `LICM`, `make proof` will reject it. However, that safety net vanishes the moment we touch the **trusted base**: the C semantics, the memory model, the x86 assembly semantics, or the code that prints the final assembly. A wrong assumption in the trusted base invalidates the correctness guarantee while Rocq happily reports `Qed`.
@@ -499,8 +502,6 @@ In CompCert's memory model, pointer offsets are 64-bit modular integers (`Ptrofs
 Had this claim gone into the trusted base as an assumption rather than a lemma to be proved, every proof would still have passed, and the compiler would have been unsound. Because the agent was instructed to halt rather than improvise around a trusted-base flaw, we caught the error immediately. We replaced the flawed proposal with a change to the memory model itself (`common/Memtype.v` and `common/Memory.v`). Specifically, we added a global invariant `access_bounded` stating that no memory block ever has permissions at offsets $$\ge 2^{64} - 8$$ (`perm_limit := Ptrofs.modulus - 8`). No real x86-64 user-space object can have size $$\ge 2^{64} - 8$$ anyway. With `access_bounded` in place, 8 consecutive byte loads cannot wrap around $$2^{64}$$. The merge lemma went through cleanly, and `siphash24` runtime dropped by 21% (`86.2 ms` down to `68.4 ms`).
 
 > **Lesson from the Human Gate:** Human sign-off on formal specifications is necessary, but human intuition alone is not reliable enough. After this, we changed our process: every trusted-base proposal had to be mechanically prototyped in a scratch branch (with the key soundness lemma proved and zero admits) *and* differentially tested against the real CPU or glibc before coming to me for approval.
-
----
 
 ## 7. Where Performance Stands Today
 
@@ -551,8 +552,6 @@ If we view the same data relative to full `gcc -O2` (`1.00x` = `gcc -O2`), the p
   <div class="fig-caption">Positive percentages mean less runtime than CompCert; negative values indicate regressions. Ratios to gcc -O2 describe measured minima, not statistical significance.</div>
 </div>
 
----
-
 ## 8. What Still Blocks Us from Matching GCC -O2
 
 While we have made significant progress in closing the performance gap in this pilot, there is still a long way to go. The gap between the CompCert benchmarks and the held-out `big` programs reflects where we focused our optimization effort (and token spend). We focused on low-hanging fruit like loop-level optimizations inside individual functions. That strategy works well for small numerical kernels. But in larger programs like `spass` and `raytracer`, runtime was driven by function call overhead, pointer indirection, and memory layout. These are things we haven't even begun to address. 
@@ -578,8 +577,6 @@ On x86-64, an optimized function prologue simply subtracts a constant offset fro
 CompCert's formal model instead tears down each stack frame (`Pfreeframe`) by reading a stored back-link from memory, so every prologue (`Pallocframe`) must also write that back-link (an extra `leaq` and `movq`). Small, non-inlined functions that could otherwise run entirely in CPU registers are forced to store a stack pointer to memory on every call.
 
 **What it will take:** Either more aggressive inlining to remove the frame altogether, or refactoring `Mach` and `Asm` frame semantics so `Pfreeframe` no longer reads the back-link and the store can be dropped.
-
----
 
 ## 9. Takeaways
 
@@ -810,7 +807,22 @@ setFig3Suite('testc');
 highlightAsm();
 </script>
 
-*Written by [Aananth V](https://www.linkedin.com/in/aananthv), a first-year master’s student working with InfraAI on AI for systems and formal verification. Edited by [Rohit Dwivedula](https://dwivedula.dev). This work was supported by AWS credits from Amazon.*
+## Citation
+
+Please cite this work as follows:
+
+```bibtex
+@misc{aananth2026compcert,
+  title        = {Can a Formally-Verified {C} Compiler Be as Performant as {gcc -O2}?},
+  author       = {V, Aananth},
+  year         = {2026},
+  month        = nov,
+  howpublished = {\url{https://ut-infraai.github.io/2026/11/13/trying-to-make-compcert-as-fast-as-gcc-o2/}},
+  note         = {InfraAI \& LDOS Blog}
+}
+```
+
+*Written by [Aananth V](https://aananth.dev), a first-year master’s student working with InfraAI on AI for systems and formal verification. Edited by [Rohit Dwivedula](https://dwivedula.dev). This work was supported by AWS credits from Amazon.*
 
 [^csmith]: Xuejun Yang, Yang Chen, Eric Eide, and John Regehr. [Finding and Understanding Bugs in C Compilers](https://doi.org/10.1145/1993498.1993532). PLDI 2011.
 [^emi]: Vu Le, Mehrdad Afshari, and Zhendong Su. [Compiler Validation via Equivalence Modulo Inputs](https://doi.org/10.1145/2594291.2594334). PLDI 2014.
