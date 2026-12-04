@@ -8,7 +8,7 @@ description: "What happens when you write 15,000 lines of Rocq code trying to cl
 author: "Aananth V"
 authors:
   - name: "Aananth V"
-    url: "https://www.linkedin.com/in/aananthv"
+    url: "https://aananth.dev"
 affiliation: "The University of Texas at Austin"
 tags: [Compilers, Formal verification]
 image: /assets/posts/compcert-gcc-o2/cover.png
@@ -822,7 +822,7 @@ Please cite this work as follows:
 }
 ```
 
-*Written by [Aananth V](https://www.linkedin.com/in/aananthv), a first-year master’s student working with InfraAI on AI for systems and formal verification. Edited by [Rohit Dwivedula](https://dwivedula.dev). This work was supported by AWS credits from Amazon.*
+*Written by [Aananth V](https://aananth.dev), a first-year master’s student working with InfraAI on AI for systems and formal verification. Edited by [Rohit Dwivedula](https://dwivedula.dev). This work was supported by AWS credits from Amazon.*
 
 [^csmith]: Xuejun Yang, Yang Chen, Eric Eide, and John Regehr. [Finding and Understanding Bugs in C Compilers](https://doi.org/10.1145/1993498.1993532). PLDI 2011.
 [^emi]: Vu Le, Mehrdad Afshari, and Zhendong Su. [Compiler Validation via Equivalence Modulo Inputs](https://doi.org/10.1145/2594291.2594334). PLDI 2014.
