@@ -14,7 +14,7 @@ image: /assets/posts/kcert/p1-approach.svg
 image_alt: "Comparing post-hoc kernel verification with KCert's verified compiler passes."
 ---
 
-**Paper:** [ArXiv link] | **Code:** [GitHub repo link]
+**Paper:** [arXiv:2612.18795](https://arxiv.org/abs/2612.18795) | **Code:** [github.com/ut-infraai/kcert](https://github.com/ut-infraai/kcert)
 
 Modern machine learning workloads spend most of their time inside GPU kernels. Standard ML compilers like PyTorch and TVM often leave performance on the table, so teams have historically relied on hand-tuned kernels like FlashAttention[^flashattention] and Marlin[^marlin]. However, manual hand-tuning does not scale to every kernel and every new GPU generation, so people are increasingly using AI agents to write and optimize GPU kernels autonomously.
 
@@ -176,14 +176,14 @@ Taken together, these results show that you do not have to choose between formal
 Please cite the KCert paper as follows:
 
 ```bibtex
-@misc{kcert2026,
+@misc{venkatesh2026kcert,
   title         = {KCert: A Verified Optimizing Compiler for GPU Kernels},
-  author        = {TODO: Authors},
+  author        = {Venkatesh, Aananth and Agarwal, Saurabh and Varadharajan, Yoga Sri Varshan and Akella, Aditya},
   year          = {2026},
-  eprint        = {2612.XXXXX},
+  eprint        = {2612.18795},
   archivePrefix = {arXiv},
   primaryClass  = {cs.PL},
-  url           = {https://arxiv.org/abs/2612.XXXXX}
+  url           = {https://arxiv.org/abs/2612.18795}
 }
 ```
 
