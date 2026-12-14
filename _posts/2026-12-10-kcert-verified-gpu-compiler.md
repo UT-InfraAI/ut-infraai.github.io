@@ -10,8 +10,8 @@ authors:
     url: "https://aananth.dev"
 affiliation: "The University of Texas at Austin"
 tags: [Compilers, Formal verification, GPUs]
-image: /assets/posts/kcert/p1-approach.svg
-image_alt: "Comparing post-hoc kernel verification with KCert's verified compiler passes."
+image: /assets/posts/kcert/cover.png
+image_alt: "Isometric GPU compute tiles locked into mathematical alignment by emerald interconnects and geometric proof arcs."
 ---
 
 **Paper:** [arXiv:2612.18795](https://arxiv.org/abs/2612.18795) | **Code:** [github.com/ut-infraai/kcert](https://github.com/ut-infraai/kcert)
@@ -176,7 +176,7 @@ Taken together, these results show that you do not have to choose between formal
 Please cite the KCert paper as follows:
 
 ```bibtex
-@misc{venkatesh2026kcert,
+@misc{kcert2026,
   title         = {KCert: A Verified Optimizing Compiler for GPU Kernels},
   author        = {Venkatesh, Aananth and Agarwal, Saurabh and Varadharajan, Yoga Sri Varshan and Akella, Aditya},
   year          = {2026},
