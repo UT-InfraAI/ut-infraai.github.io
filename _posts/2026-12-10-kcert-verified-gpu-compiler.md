@@ -178,7 +178,6 @@ Please cite the KCert paper as follows:
 ```bibtex
 @misc{kcert2026,
   title         = {KCert: A Verified Optimizing Compiler for GPU Kernels},
-  author        = {Venkatesh, Aananth and Agarwal, Saurabh and Varadharajan, Yoga Sri Varshan and Akella, Aditya},
   year          = {2026},
   eprint        = {2612.18795},
   archivePrefix = {arXiv},
