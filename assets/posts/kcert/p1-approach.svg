@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 708 448" width="708" height="448" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Checking each finished kernel versus building it from checked passes</title>
+<desc id="desc">Two approaches side by side. Left, checking each finished kernel: the search agent writes a whole kernel, a checker analyzes it from scratch for fixed sizes, taking seconds to minutes, and a bad kernel is rejected only after it has been written, so the agent repairs it and tries again; a kernel that passes holds only for the sizes checked. Right, building it from checked passes: the agent proposes one pass at a time to the reference kernel S0. integer.multiply.swap is rejected; integer.add.swap, loop.parallelize and loop.vectorize are accepted, giving S1, S2 and S3. Each check takes milliseconds on the CPU, and the final kernel refines S0 for every input the contract admits.</desc>
+<style>.nf{fill:none}.f-ink{fill:#1d1c1a}.s-ink{stroke:#1d1c1a}.f-mut{fill:#5d5b55}.s-mut{stroke:#5d5b55}.f-faint{fill:#8f8c84}.s-faint{stroke:#8f8c84}.f-line{fill:#d8d5cc}.s-line{stroke:#d8d5cc}.f-hair{fill:#e9e7e1}.s-hair{stroke:#e9e7e1}.f-panel{fill:#f6f5f1}.s-panel{stroke:#f6f5f1}.f-paper{fill:#ffffff}.s-paper{stroke:#ffffff}.f-green{fill:#0f7a5a}.s-green{stroke:#0f7a5a}.f-greenmid{fill:#7cc4a8}.s-greenmid{stroke:#7cc4a8}.f-greenbg{fill:#e2f2eb}.s-greenbg{stroke:#e2f2eb}.f-red{fill:#c4412c}.s-red{stroke:#c4412c}.f-redmid{fill:#eba596}.s-redmid{stroke:#eba596}.f-redbg{fill:#fbe9e4}.s-redbg{stroke:#fbe9e4}.f-violet{fill:#6247c4}.s-violet{stroke:#6247c4}.f-violetmid{fill:#b6a7ea}.s-violetmid{stroke:#b6a7ea}.f-violetbg{fill:#efebfb}.s-violetbg{stroke:#efebfb}.f-blue{fill:#2360c4}.s-blue{stroke:#2360c4}.f-bluemid{fill:#9dbdee}.s-bluemid{stroke:#9dbdee}.f-bluebg{fill:#e6eefb}.s-bluebg{stroke:#e6eefb}.f-amber{fill:#9c6200}.s-amber{stroke:#9c6200}.f-ambermid{fill:#e3bd73}.s-ambermid{stroke:#e3bd73}.f-amberbg{fill:#fbf1dd}.s-amberbg{stroke:#fbf1dd}</style>
+<rect x="-14" y="-14" width="708" height="448" rx="8" class="f-paper"/>
+<text x="0" y="18" class="f-ink" font-size="14.5" font-weight="700">Check each finished kernel</text>
+<text x="0" y="37" class="f-mut" font-size="12">each check: seconds to minutes</text>
+<text x="340" y="18" class="f-green" font-size="14.5" font-weight="700">Build it from checked passes</text>
+<text x="340" y="37" class="f-mut" font-size="12">each check: milliseconds, on the CPU</text>
+<line x1="0" y1="48" x2="296" y2="48" class="s-line" stroke-width="2" stroke-linecap="butt"/>
+<line x1="340" y1="48" x2="680" y2="48" class="s-greenmid" stroke-width="2" stroke-linecap="butt"/>
+<rect x="88" y="66" width="148" height="32" rx="16" class="f-violetbg"/>
+<text x="162" y="87" class="f-violet" font-size="13" font-weight="700" text-anchor="middle">search agent</text>
+<path d="M162 102 L162 121" class="nf s-faint" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M162 128 L158.36 121 L165.64 121 Z" class="f-faint"/>
+<text x="172" y="119" class="f-mut" font-size="12">writes a whole kernel</text>
+<rect x="96" y="134" width="132" height="64" rx="8" class="f-panel s-line" stroke-width="1"/>
+<rect x="110" y="147" width="57.04" height="4" rx="2" class="f-line"/>
+<rect x="122" y="157" width="73.6" height="4" rx="2" class="f-line"/>
+<rect x="122" y="167" width="46" height="4" rx="2" class="f-line"/>
+<rect x="122" y="177" width="66.24" height="4" rx="2" class="f-line"/>
+<rect x="110" y="187" width="41.4" height="4" rx="2" class="f-line"/>
+<path d="M162 202 L162 219" class="nf s-faint" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M162 226 L158.36 219 L165.64 219 Z" class="f-faint"/>
+<rect x="80" y="232" width="164" height="46" rx="10" class="f-panel"/>
+<text x="162" y="252" class="f-ink" font-size="13" font-weight="700" text-anchor="middle">checker</text>
+<text x="162" y="269" class="f-mut" font-size="12" text-anchor="middle">fixed sizes, from scratch</text>
+<path d="M162 282 L162 295" class="nf s-redmid" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M162 302 L158.36 295 L165.64 295 Z" class="f-redmid"/>
+<circle cx="162" cy="316" r="11" class="f-redbg"/>
+<path d="M157.38 311.38 L166.62 320.62 M166.62 311.38 L157.38 320.62" class="nf s-red" stroke-width="2.64" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="182" y="320.5" class="f-red" font-size="12.5" font-weight="600">rejected after</text>
+<text x="182" y="336" class="f-red" font-size="12.5" font-weight="600">it is written</text>
+<path d="M146 316 L4 316 L4 82 L77 82" class="nf s-redmid" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M84 82 L77 85.64 L77 78.36 Z" class="f-redmid"/>
+<text x="12" y="199" class="f-red" font-size="12">repair,</text>
+<text x="12" y="214" class="f-red" font-size="12">try again</text>
+<rect x="398" y="66" width="148" height="32" rx="16" class="f-violetbg"/>
+<text x="472" y="87" class="f-violet" font-size="13" font-weight="700" text-anchor="middle">search agent</text>
+<text x="558" y="87" class="f-mut" font-size="12">proposes passes</text>
+<circle cx="358" cy="124" r="15" class="f-panel s-line" stroke-width="1"/>
+<text x="358" y="129" class="f-ink" font-size="13" font-weight="700" text-anchor="middle">S₀</text>
+<rect x="398" y="110" width="173.39" height="28" rx="14" class="f-paper s-redmid" stroke-width="1.3"/>
+<text x="412" y="128.5" class="f-ink" font-size="11.5" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-weight="600">integer.multiply.swap</text>
+<circle cx="587.39" cy="124" r="9" class="f-redbg"/>
+<path d="M583.61 120.22 L591.17 127.78 M591.17 120.22 L583.61 127.78" class="nf s-red" stroke-width="2.16" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="601.39" y="128.5" class="f-red" font-size="12" font-weight="600">rejected</text>
+<path d="M358 140 L358 176" class="nf s-greenmid" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M358 183 L354.36 176 L361.64 176 Z" class="f-greenmid"/>
+<rect x="398" y="148" width="138.78" height="28" rx="14" class="f-paper s-violetmid" stroke-width="1.3"/>
+<text x="412" y="166.5" class="f-ink" font-size="11.5" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-weight="600">integer.add.swap</text>
+<circle cx="552.77" cy="162" r="9" class="f-greenbg"/>
+<path d="M548.27 162.45 L551.42 165.6 L557.5 158.62" class="nf s-green" stroke-width="2.16" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="358" cy="200" r="15" class="f-greenbg s-greenmid" stroke-width="1"/>
+<text x="358" y="205" class="f-green" font-size="13" font-weight="700" text-anchor="middle">S₁</text>
+<path d="M358 216 L358 252" class="nf s-greenmid" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M358 259 L354.36 252 L361.64 252 Z" class="f-greenmid"/>
+<rect x="398" y="224" width="138.78" height="28" rx="14" class="f-paper s-violetmid" stroke-width="1.3"/>
+<text x="412" y="242.5" class="f-ink" font-size="11.5" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-weight="600">loop.parallelize</text>
+<circle cx="552.77" cy="238" r="9" class="f-greenbg"/>
+<path d="M548.27 238.45 L551.42 241.6 L557.5 234.62" class="nf s-green" stroke-width="2.16" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="358" cy="276" r="15" class="f-greenbg s-greenmid" stroke-width="1"/>
+<text x="358" y="281" class="f-green" font-size="13" font-weight="700" text-anchor="middle">S₂</text>
+<path d="M358 292 L358 328" class="nf s-greenmid" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M358 335 L354.36 328 L361.64 328 Z" class="f-greenmid"/>
+<rect x="398" y="300" width="124.93" height="28" rx="14" class="f-paper s-violetmid" stroke-width="1.3"/>
+<text x="412" y="318.5" class="f-ink" font-size="11.5" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-weight="600">loop.vectorize</text>
+<circle cx="538.93" cy="314" r="9" class="f-greenbg"/>
+<path d="M534.43 314.45 L537.58 317.6 L543.65 310.62" class="nf s-green" stroke-width="2.16" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="358" cy="352" r="15" class="f-greenbg s-greenmid" stroke-width="1"/>
+<text x="358" y="357" class="f-green" font-size="13" font-weight="700" text-anchor="middle">S₃</text>
+<rect x="340" y="378" width="340" height="40" rx="10" class="f-greenbg"/>
+<text x="510" y="403" class="f-green" font-size="13" font-weight="700" text-anchor="middle">S₃ refines S₀ for every admitted input</text>
+<rect x="0" y="378" width="296" height="40" rx="10" class="f-panel"/>
+<text x="148" y="403" class="f-ink" font-size="13" font-weight="700" text-anchor="middle">a kernel that passes: only the sizes checked</text>
+</svg>
