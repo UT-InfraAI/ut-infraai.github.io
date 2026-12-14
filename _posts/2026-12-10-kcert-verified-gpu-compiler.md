@@ -28,11 +28,11 @@ So the obvious next step is formal verification. Current frameworks formally ver
 2. Post-hoc verification is too slow for search. Equivalence checkers fix tensor shapes and thread counts and unroll every loop. The proof only holds for those exact sizes, and verification time blows up as tiles grow. VOLTA takes 11 seconds to check a `32x32x32` tile, and 440 seconds for a `64x64x32` tile.[^volta]
 3. Equivalence checkers that model floats as exact real numbers can certify two kernels as equivalent even when rounding errors pull their outputs apart.
 
-We took an alternative approach and built **KCert**, a verified MLIR-to-MLIR[^mlir] GPU compiler. Instead of trying to verify the full kernel after it has been optimized, we break the optimization into small, reusable steps and prove each step once.
+We took an alternative approach and built **KCert**, a verified MLIR-to-MLIR[^mlir] GPU compiler that guarantees **correctness by construction**. Instead of trying to verify a finished kernel after the fact, we break optimization into small, reusable passes, prove each pass once, and compose their guarantees as the kernel is built.
 
 ## 1. Breaking Big Jumps Into Small, Proved Steps
 
-Most GPU optimizations are composed of small, reusable steps. That is how compilers have traditionally optimized code. There is precedent to verifying compiler optimizations: CompCert[^compcert] and verified tensor compilers[^tensor-compilers] show that we can prove each compiler pass once and reuse that proof on every program. In an earlier post on [trying to make CompCert as fast as `gcc -O2`](/2026/11/13/trying-to-make-compcert-as-fast-as-gcc-o2/), we tested whether AI agents could write and prove new CompCert passes on their own. The catch is that existing verified compilers either target sequential CPU code or abstract away hardware details which blocks them from using entire classes of optimizations.
+KCert builds on a key observation from our work: even complex, hand-tuned GPU kernels can be derived from simple reference code through a small set of reusable transformations. Traditional compilers have always worked this way, and CompCert[^compcert] and verified tensor compilers[^tensor-compilers] showed that we can prove each compiler pass once and reuse that proof on every program. In an earlier post on [trying to make CompCert as fast as `gcc -O2`](/2026/11/13/trying-to-make-compcert-as-fast-as-gcc-o2/), we tested whether AI agents could write and prove new CompCert passes on their own. The catch is that existing verified compilers either target sequential CPU code or abstract away hardware details which blocks them from using entire classes of optimizations.
 
 So, what does proving a rewrite actually mean? In KCert, a proof for a pass answers three questions:
 
@@ -123,13 +123,13 @@ KCert's capability-based target profiles made moving from Ampere A100 to Hopper 
 
 ## 4. Hand-Tuned Algorithms and Quantized LLM Decode
 
-KCert is not just for basic loop and memory rewrites. We also wrote several hand-tuned algorithms as sequences of verified passes with proved error bounds: online softmax,[^online-softmax] Winograd `F(2x2, 3x3)` convolution,[^winograd] persistent RNN, LSTM, and GRU layers,[^persistent-rnn] and tiled TF32 matrix multiplication. On GH200, the persistent-layer pass speeds up eight Level 3 LSTM and GRU tasks by `1.05x` to `2.61x` in strict FP32.
+Loop and memory rewrites alone cannot match hand-tuned speed when a workload depends on a better algorithm, like single-pass softmax or stashing recurrent weights on-chip. To cover those cases, we expressed several hand-tuned algorithms as sequences of verified passes with proved error bounds: online softmax,[^online-softmax] Winograd `F(2x2, 3x3)` convolution,[^winograd] persistent RNN, LSTM, and GRU layers,[^persistent-rnn] and tiled TF32 matrix multiplication. On GH200, the persistent-layer pass speeds up eight Level 3 LSTM and GRU tasks by `1.05x` to `2.61x` in strict FP32.
 
 We also built Marlin-style quantized LLM decode as reusable passes across quantization formats. Packed 4-bit unpacking transfers straight from AWQ[^awq] to GPTQ.[^gptq] Constant-memory lookup tables transfer from QLoRA NF4[^qlora] to Bonsai. Across five quantized decode formats on A100, KCert beats hand-tuned CUDA baselines by `1.05x` to `1.30x`. BitNet[^bitnet] is proved bit-exact, and the other four come with fixed error bounds:
 
 ![Quantized LLM decode speedups over hand-tuned CUDA baselines on A100: AWQ 1.22x (4-bit vs Marlin), GPTQ 1.05x (4-bit vs Marlin), QLoRA NF4 1.30x (4-bit vs bitsandbytes), BitNet 1.23x (1.58-bit vs Microsoft BitNet, proved bit-exact), and Bonsai Q1 1.12x (1-bit vs llama.cpp).](/assets/posts/kcert/quant-speedups.svg)
 
-More broadly, we hope future algorithms and quantization formats use KCert to prove they are valid from the start.
+More broadly, we hope future algorithms and quantization formats use KCert to prove they are valid from the start, and we welcome new verified passes from the community.
 
 ## 5. Plugging KCert Into Existing Agentic Frameworks
 
