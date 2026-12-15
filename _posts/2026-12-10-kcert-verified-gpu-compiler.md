@@ -84,11 +84,13 @@ Proofs for optimizations that use fast-math or Tensor Core instructions depend o
 
 Like any verified compiler, some pieces still sit outside the proofs. Inside Rocq, we prove the passes, their composition, and the soundness of our contract checker with no custom axioms (only Rocq's standard real-number axioms and Flocq). Outside the proofs, we trust our human-reviewed `16.5k`-line specification and `~5k`-line MLIR printer (covering the model from above), along with the MLIR parser, Rocq's checker and extraction, the OCaml compiler, and downstream tools (`mlir-opt`, LLVM, `ptxas`, the CUDA driver, and the GPU hardware). At runtime, KCert's launch wrapper (or the caller) checks buffer sizes, alignment, and non-aliasing before running the kernel, while optional input-range checks to prevent floating-point overflow (`|x| < 2^54` in TF32 ops; safe for most ML operations) are skipped by default due to their `O(n)` performance penalty.
 
-## 3. How Agents Optimize With KCert (and Grow the Pass Library)
+## 3. How Agents Optimize Kernels and Extend KCert
 
-So how do agents actually use KCert?
+In KCert, we use two agents to automate kernel optimization. The *compiler agent* implements new optimization passes and proves their correctness in Rocq. These passes form KCert's pass library. The *search agent* uses this library to find a sequence of passes (a schedule) that optimizes a given kernel.
 
-A search agent builds a schedule of proved passes from KCert's library. For example, here is the real pass schedule for 4-bit AWQ matrix-vector multiply on an A100:
+![Three-part KCert architecture. Top: an untrusted search agent proposes pass schedules to the KCert compiler, which accepts or rejects each step in milliseconds on the CPU, lowers verified MLIR to GPU code, profiles latency and registers, and keeps the best optimized kernel. Bottom left: when a pass is missing, a compiler agent writes the rewrite, validator, and proof, Rocq checks it, and KCert extracts it into the shared OCaml pass library with no human proof review. Bottom right: humans review only changes to the formal GPU model.](/assets/posts/kcert/p3-architecture.gif)
+
+For example, here is the real pass schedule for 4-bit AWQ matrix-vector multiply on an A100:
 
 ```py
 from kcert import Session
@@ -114,11 +116,11 @@ mlir = s.mlir()
 receipt = s.build("build/awq_gemv")
 ```
 
-The search agent profiles promising schedules on the GPU and uses those timings to guide its next step. When search plateaus, it inspects the profiler trace to spot what is missing, prototypes the MLIR rewrite, and times it on the GPU first. If the speedup is real and the rewrite looks reusable, a second agent (the compiler agent) implements it as a KCert pass and writes its Rocq proof.
+The search agent profiles promising schedules on the GPU and uses those timings to guide its next step. When search plateaus, it inspects the profiler trace to spot what is missing, prototypes the MLIR rewrite, and times it on the GPU first.
+
+If the speedup is real and the rewrite looks reusable, the compiler agent implements it as a KCert pass and writes its Rocq proof.
 
 Because the compiler agent is untrusted, the core specification stays locked during this step so it cannot cheat by weakening the model. An automated merge gate rejects any incomplete proof (`Admitted`), unlisted axiom, or unreviewed edit to the spec. Once Rocq accepts the proof, KCert extracts the new pass into its binary and the search agent picks it up on the spot. Humans only step in when a pass needs a new hardware operation that the GPU model does not cover yet.
-
-![Three-part KCert architecture. Top: an untrusted search agent proposes pass schedules to the KCert compiler, which accepts or rejects each step in milliseconds on the CPU, lowers verified MLIR to GPU code, profiles latency and registers, and keeps the best optimized kernel. Bottom left: when a pass is missing, a compiler agent writes the rewrite, validator, and proof, Rocq checks it, and KCert extracts it into the shared OCaml pass library with no human proof review. Bottom right: humans review only changes to the formal GPU model.](/assets/posts/kcert/p3-architecture.gif)
 
 Verified compilers like CompCert have historically taken years of expert proof work. Recent breakthroughs in AI theorem proving[^oai-math][^anthropic-rh] show that frontier models can now write large machine-checked proofs reliably. KCert puts that capability to work on compiler passes: it has roughly `704k` lines of Rocq across 96 passes, shared analyses, proofs, and tests. Outside of about `5k` lines of MLIR printer code, humans only reviewed `16.5k` lines: the GPU semantics, MLIR syntax, numerical error bounds, and target profiles. AI coding agents wrote the rest of the proofs on their own, with no human proof review needed because Rocq checks every proof against the spec. At API prices, building the whole library would have cost around `$50k` in LLM tokens, though subscription pricing made our actual spend much lower.
 
