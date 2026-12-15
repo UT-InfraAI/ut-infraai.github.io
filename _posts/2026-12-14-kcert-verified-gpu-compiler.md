@@ -205,7 +205,12 @@ Please cite the KCert paper as follows:
 
 ## Acknowledgments
 
-This material is based upon work supported by the National Science Foundation under Grant No. 2326576 (LDOS: Learning-Directed Operating Systems).
+This work was conducted at the [InfraAI Center](https://infraai.center) at The University of Texas at Austin. This material is based upon work supported by the National Science Foundation under Grant No. 2326576 (LDOS: Learning-Directed Operating Systems).
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 28px; margin-top: 12px;">
+  <img src="/assets/posts/kcert/infraai-center.png" alt="The University of Texas at Austin InfraAI Center" style="height: 44px; width: auto; margin: 0;">
+  <img src="/assets/posts/kcert/ldos.png" alt="LDOS: Learning Directed Operating System Expedition" style="height: 52px; width: auto; margin: 0;">
+</div>
 
 [^flashattention]: Tri Dao, Daniel Y. Fu, Stefano Ermon, Atri Rudra, and Christopher Ré. *FlashAttention: Fast and memory-efficient exact attention with IO-awareness*. NeurIPS 2022.
 [^marlin]: Elias Frantar, Roberto L. Castro, Jiale Chen, Torsten Hoefler, and Dan Alistarh. *MARLIN: Mixed-precision auto-regressive parallel inference on large language models*. PPoPP 2025.
