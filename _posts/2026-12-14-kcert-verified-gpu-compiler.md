@@ -205,7 +205,7 @@ Please cite the KCert paper as follows:
 
 ## Acknowledgments
 
-This research is supported by the [InfraAI Center](https://infraai.center) at The University of Texas at Austin. This material is based upon work supported by the National Science Foundation under Grant No. 2326576 (LDOS: Learning-Directed Operating Systems).
+This research is supported by the [InfraAI Center](https://infraai.center) at The University of Texas at Austin and the National Science Foundation under Grant No. 2326576 (LDOS: Learning-Directed Operating Systems).
 
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 28px; margin-top: 12px;">
   <img src="/assets/posts/kcert/infraai-center.png" alt="The University of Texas at Austin InfraAI Center" style="height: 44px; width: auto; margin: 0;">
