@@ -203,6 +203,10 @@ Please cite the KCert paper as follows:
 }
 ```
 
+## Acknowledgments
+
+This material is based upon work supported by the National Science Foundation under Grant No. 2326576 (LDOS: Learning-Directed Operating Systems).
+
 [^flashattention]: Tri Dao, Daniel Y. Fu, Stefano Ermon, Atri Rudra, and Christopher Ré. *FlashAttention: Fast and memory-efficient exact attention with IO-awareness*. NeurIPS 2022.
 [^marlin]: Elias Frantar, Roberto L. Castro, Jiale Chen, Torsten Hoefler, and Dan Alistarh. *MARLIN: Mixed-precision auto-regressive parallel inference on large language models*. PPoPP 2025.
 [^kernelbench]: Anne Ouyang, Simon Guo, Simran Arora, Alex L. Zhang, William Hu, Christopher Ré, and Azalia Mirhoseini. *KernelBench: Can LLMs write efficient GPU kernels?* ICML 2025.
