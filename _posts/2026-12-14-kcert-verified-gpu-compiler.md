@@ -1,7 +1,7 @@
 ---
 layout: research-post
 title: "KCert: A Verified Optimizing Compiler for GPU Kernels"
-date: 2026-12-10
+date: 2026-12-14
 categories: compilers systems
 description: "AI agents can now write fast GPU kernels, but numerical tests miss bugs and reward hacks. KCert is a verified GPU compiler that lets agents optimize kernels and extend the compiler itself, with formal safety and numerical guarantees."
 author: "Aananth V"
