@@ -4,3 +4,4 @@
 /.sass-cache/
 /.bundle/
 /vendor/bundle/
+/_review/comments.json*

@@ -21,6 +21,55 @@ bundle exec jekyll serve --host 127.0.0.1 --port 4000
 
 Open <http://localhost:4000>. Jekyll rebuilds the site when its source files change.
 
+## Review a draft with local comments
+
+The review server lets a reader select text on a rendered research post and
+leave numbered notes for an editor or coding agent. Jekyll still builds the
+site. The review server reads that build and adds the commenting interface
+only to its own local responses.
+
+Keep Jekyll running as described above. For future-dated or unpublished posts,
+add `--future --unpublished` to the Jekyll command. For files in `_drafts/`,
+also add `--drafts`. In a second terminal, from this repository, run
+
+```sh
+python3 _review/serve.py
+```
+
+Open <http://localhost:4001/> and choose the post. Port 4000 remains the
+ordinary preview. Refresh after Jekyll rebuilds. The server requires Python
+3.9 or newer and uses the standard library.
+
+To review the sibling drafts repository, run Jekyll in that checkout instead.
+From this public blog repository, point the review server at the drafts build
+
+```sh
+python3 _review/serve.py --site ../infraai-blog-drafts/_site
+```
+
+- Select text, choose **+ Comment**, and save with **Ctrl+Enter** or **Save comment**.
+- Hover over a highlight to reveal its note in the open sidebar. Click a tile
+  to jump to the passage. On smaller screens, open **Comments** to see the drawer.
+- If the wording changes, a tile can still jump to the closest saved heading.
+  If the heading disappeared too, the quote and note remain readable.
+- The trash icon deletes immediately. **Undo** restores recent deletions in
+  reverse order, up to 50, before reloading the page or restarting the server.
+
+### For agents reviewing comments
+
+Read `_review/comments.json` in this checkout, even when serving a sibling build.
+Find the exact URL path under `posts`, including the trailing slash. Each note
+has an ID, the selected quote, surrounding text, the reader's comment, and
+for new notes the section anchors. Compare the quote with the current Markdown
+before editing. A changed quote does not mean the concern has been resolved.
+If the permalink changes, move the corresponding notes to the new path,
+preserving IDs and any existing notes there.
+
+Keep this file local and out of Git. Saving comments does not edit Markdown
+or post to GitHub. Apply edits or publish feedback only as requested by the
+reviewer. Use a separate copy of the data for destructive tests. Jekyll
+excludes the `_review/` directory from the public site.
+
 ## Publishing a post
 
 Copy `templates/post.md` to `_posts/YYYY-MM-DD-short-title.md`, fill in its

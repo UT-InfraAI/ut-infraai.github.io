@@ -1,0 +1,326 @@
+<style>
+::highlight(review) { background:#ffdc7999; color:inherit }
+::highlight(review-active) { background:#ffc74e; color:#211900 }
+#review [hidden] { display:none }
+#review { font: 15px/1.45 system-ui; color:#24272b }
+#review button { font:inherit; cursor:pointer; border:none; border-radius:8px; padding:7px 13px; background:#eee; color:#222 }
+#review .primary { background:#23354c; color:white }
+#review .float { position:fixed; bottom:18px; right:18px; z-index:9999; box-shadow:0 2px 12px #0003 }
+#review dialog { width:min(420px,88vw); max-height:75vh; padding:20px; border:0; border-radius:14px; color:inherit; background:white }
+#review dialog::backdrop { background:#10192244 }
+#review header { display:flex; align-items:center; justify-content:space-between }
+#review blockquote { border-left:3px solid #edb239; margin:14px 0; padding-left:12px; max-height:9em; overflow:auto; color:#555 }
+#review textarea { display:block; width:100%; box-sizing:border-box; font:inherit; padding:10px; margin-bottom:10px }
+#review section { overflow-wrap:anywhere }
+#review p { white-space:pre-wrap }
+#review-panel {
+  position:fixed; z-index:9998; inset:0 0 0 auto; width:min(320px,100%);
+  background:#f6f7fa; border-left:1px solid #dbe0e7; box-shadow:-3px 0 16px #192e4710;
+  display:flex; flex-direction:column;
+}
+#review-panel header { padding:14px 16px; background:white; border-bottom:1px solid #dbe0e7 }
+#review-undo { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:#23354c; color:white; font-size:14px }
+#review-undo button { background:transparent; color:white; text-decoration:underline }
+#notes { flex:1; overflow:auto; overscroll-behavior:contain; padding:12px }
+#notes section { scroll-margin:12px; background:white; border:1px solid #dbe0e7; border-radius:10px; margin:0 0 12px; padding:14px }
+#notes section { position:relative }
+#notes button.jump { padding:0; background:transparent; font-weight:700 }
+#notes button.jump::after { content:""; position:absolute; inset:0; border-radius:10px }
+#notes button.jump:focus-visible::after { outline:2px solid #315b95 }
+#notes section.linked:hover { border-color:#dea331 }
+#notes small { display:block; color:#58657a; line-height:1.35 }
+#notes section.active { border-color:#dea331; box-shadow:0 0 0 1px #dea331 }
+#notes blockquote { margin:8px 0; font-size:13px; max-height:5.8em }
+#notes p { margin:10px 0 14px }
+#notes button { font-size:13px; padding:5px 8px; background:#eef1f6; color:#283c5d }
+#notes button:last-child { position:absolute; right:6px; top:5px; padding:8px; display:grid; background:white; color:#687386 }
+#notes button:last-child:hover { background:#fff0ee; color:#a32e25 }
+#notes button:disabled { color:#666; cursor:default }
+@media (min-width:1100px) {
+  /* Use the existing right margin first, then shift the reading column. */
+  body.review-open { padding-right:clamp(0px, 1440px - 100vw, 320px) }
+}
+@media (min-width:1240px) and (max-width:1339px) {
+  body.review-open .rp-toc { display:none }
+}
+</style>
+<div id="review">
+  <button class="float primary" id="reviews" aria-controls="review-panel" aria-expanded="false">Comments</button>
+  <button class="float primary" id="annotate" hidden>+ Comment</button>
+  <aside id="review-panel" aria-label="Local comments" hidden>
+    <header><strong>Local comments</strong><button aria-label="Close comments">×</button></header>
+    <div id="notes"></div>
+    <div id="review-undo" hidden><span role="status"></span><button>Undo</button></div>
+  </aside>
+  <dialog aria-labelledby="review-title">
+    <header><strong id="review-title">Add comment</strong><button aria-label="Close">×</button></header>
+    <form hidden>
+      <blockquote></blockquote>
+      <textarea required rows="4" aria-label="Comment" placeholder="Write a comment… (Ctrl+Enter to save)"></textarea>
+      <button class="primary">Save comment</button>
+    </form>
+  </dialog>
+</div>
+<script>
+(() => {
+  const root = document.querySelector('#review');
+  const get = selector => root.querySelector(selector);
+  const dialog = get('dialog'), form = get('form'), input = get('textarea');
+  const add = get('#annotate'), list = get('#notes'), toggle = get('#reviews');
+  const article = document.querySelector('article.rp');
+  const panel = get('#review-panel');
+  const wide = matchMedia('(min-width:1100px)');
+  // Keep the heading hierarchy so a rewritten passage still has a useful target.
+  const headings = [...article.querySelectorAll('.rp-prose :is(h2,h3,h4)[id]')];
+  function sectionsAt(node) {
+    if (article.querySelector('.rp-band')?.contains(node)) return ['@title'];
+    const path = [];
+    for (const h of headings) {
+      if (!h.contains(node) && !(h.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)) break;
+      while (path.length && path.at(-1).tagName >= h.tagName) path.pop();
+      path.push(h);
+    }
+    return path.length ? path.reverse().map(h => h.id) : ['@intro'];
+  }
+
+  function sectionTarget(ids = []) {
+    for (const id of ids) {
+      if (id === '@title') return [article.querySelector('h1'), 'Title'];
+      if (id === '@intro') return [article.querySelector('.rp-prose'), 'Introduction'];
+      const el = document.getElementById(id);
+      if (el && article.contains(el)) return [el, el.matches('li') ? 'Footnote' : el.textContent.trim()];
+    }
+    return [];
+  }
+  let selection, draft, active, collapsed = false;
+  let entries = [];
+
+  function showPanel(open) {
+    panel.hidden = !open;
+    toggle.hidden = open;
+    toggle.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('review-open', open);
+    if (!open) activate(null);
+  }
+  function closePanel() {
+    collapsed = true;
+    showPanel(false);
+    toggle.focus({preventScroll:true});
+  }
+  get('aside header button').onclick = closePanel;
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !dialog.open && !panel.hidden) closePanel();
+  });
+  wide.onchange = () => showPanel(wide.matches && entries.length > 0 && !collapsed);
+
+  function activate(entry, reveal = false) {
+    if (entry === active) return;
+    active?.card.classList.remove('active');
+    active = entry;
+    entry?.card.classList.add('active');
+    if (CSS.highlights) {
+      CSS.highlights.delete('review-active');
+      if (entry?.range) CSS.highlights.set('review-active', new Highlight(entry.range));
+    }
+    if (entry && reveal) entry.card.scrollIntoView({block:'nearest'});
+  }
+
+  // CSS highlights have no DOM nodes. Hit-test their rendered lines once per frame.
+  let pointer, frame;
+  article.addEventListener('pointermove', e => {
+    if (panel.hidden || e.buttons || dialog.open) return;
+    pointer = e;
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = null;
+      if (panel.hidden || !article.matches(':hover')) return;
+      const {clientX:x, clientY:y} = pointer;
+      const match = entries.find(({range}) => range && Array.from(range.getClientRects())
+        .some(r => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom));
+      if (match) activate(match, true);
+    });
+  });
+
+  document.addEventListener('selectionchange', () => {
+    add.hidden = true;
+    const s = window.getSelection();
+    if (dialog.open || s.isCollapsed || !s.rangeCount) return;
+    const range = s.getRangeAt(0);
+    if (!article.contains(range.commonAncestorContainer) || !range.toString().trim()) return;
+    const prefix = document.createRange();
+    prefix.selectNodeContents(article);
+    prefix.setEnd(range.startContainer, range.startOffset);
+    const start = prefix.toString().length, end = start + range.toString().length;
+    const text = article.textContent;
+    selection = {sections: sectionsAt(range.startContainer), quote: range.toString(), before: text.slice(Math.max(0,start-60),start), after: text.slice(end,end+60)};
+    const rect = range.getBoundingClientRect();
+    add.style.left = Math.max(4, Math.min(innerWidth-130, rect.left)) + 'px';
+    add.style.top = (rect.bottom+50 < innerHeight ? rect.bottom+5 : Math.max(0,rect.top-45)) + 'px';
+    add.style.bottom = add.style.right = 'auto';
+    add.hidden = false;
+  });
+  add.onmousedown = e => e.preventDefault();
+  add.onclick = () => {
+    draft = selection;
+    add.hidden = true;
+    form.hidden = false;
+    get('blockquote').textContent = draft.quote;
+    input.value = '';
+    dialog.showModal();
+    input.focus();
+  };
+  get('dialog header button').onclick = () => dialog.close();
+  toggle.onclick = () => {
+    collapsed = false;
+    showPanel(true);
+    get('aside header button').focus();
+    update('list');
+  };
+
+  function locate({quote, before, after, sections}) {
+    const text = article.textContent;
+    if (!quote) return;
+    const hits = [];
+    for (let i = text.indexOf(quote); i >= 0; i = text.indexOf(quote, i+1)) hits.push(i);
+    const candidates = hits.map(i => makeRange(i, quote.length));
+    const scoped = candidates.filter(range => !sections?.length ||
+      sectionsAt(range.startContainer)[0] === sections[0]);
+    if (scoped.length === 1) return scoped[0];
+    // Allow a moved or repeated quote only when surrounding text identifies it.
+    const matches = candidates.filter((range,i) => {
+      const start = hits[i], end = start + quote.length;
+      return (before.trim().length >= 12 && text.slice(0,start).endsWith(before)) ||
+             (after.trim().length >= 12 && text.startsWith(after,end)) ||
+             (text.slice(0,start).endsWith(before) && text.startsWith(after,end));
+    });
+    if (matches.length === 1) return matches[0];
+  }
+
+  function makeRange(start, length) {
+    const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    let offset = 0;
+    while (walker.nextNode()) {
+      const node = walker.currentNode, end = offset + node.length;
+      if (offset <= start && start < end) range.setStart(node,start-offset);
+      if (end >= start + length) {
+        range.setEnd(node,start+length-offset);
+        return range;
+      }
+      offset = end;
+    }
+  }
+
+  const undoBar = get('#review-undo');
+  const deleted = [];
+  function showUndo() {
+    undoBar.hidden = !deleted.length;
+    undoBar.querySelector('span').textContent = deleted.length ? 'Deleted comment #' + deleted.at(-1) : '';
+  }
+  undoBar.querySelector('button').onclick = async e => {
+    const button = e.currentTarget;
+    button.disabled = true;
+    const id = deleted.at(-1);
+    if (await update('undo', {id})) {
+      deleted.splice(deleted.indexOf(id), 1);
+      showUndo();
+      activate(entries.find(entry => entry.id === id), true);
+    }
+    button.disabled = false;
+  };
+
+  function render(notes, action) {
+    const previousScroll = list.scrollTop;
+    activate(null);
+    entries = [];
+    get('aside strong').textContent = 'Local comments (' + notes.length + ')';
+    toggle.textContent = 'Comments (' + notes.length + ')';
+    list.textContent = notes.length ? '' : 'Select text in the post to add a comment.';
+    const ranges = [];
+    for (const note of notes) {
+      const range = locate(note);
+      const card = document.createElement('section');
+      card.innerHTML = '<button class="jump"></button><blockquote></blockquote><p></p><button title="Delete comment"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button>';
+      card.querySelector('.jump').textContent = '#' + note.id;
+      card.querySelector('blockquote').textContent = note.quote;
+      card.querySelector('p').textContent = note.comment;
+      const [jump, remove] = card.querySelectorAll('button');
+      const entry = {card,range,id:note.id};
+      entries.push(entry);
+      card.onpointerenter = () => activate(entry);
+      card.addEventListener('focusin', () => activate(entry));
+      const [section, label] = sectionTarget(note.sections);
+      if (range) ranges.push(range);
+      if (!range) {
+        jump.disabled = !section;
+        const hint = document.createElement('small');
+        hint.textContent = section ? 'Original quote changed · ' + label : 'Original quote and section unavailable';
+        card.querySelector('blockquote').after(hint);
+      }
+      if (range || section) {
+        card.classList.add('linked');
+        jump.setAttribute('aria-label', 'Comment #' + note.id + '. ' + note.comment +
+          (range ? '. Jump to passage' : '. Jump to ' + label));
+        jump.onclick = () => {
+          if (!wide.matches) closePanel();
+          else activate(entry);
+          window.getSelection().removeAllRanges();
+          const target = range || section;
+          window.scrollBy(0, target.getBoundingClientRect().top - (range ? innerHeight/3 : 48));
+        };
+      }
+      remove.setAttribute('aria-label', 'Delete comment #' + note.id);
+      remove.onclick = async () => {
+        remove.disabled = true;
+        if (await update('delete',{id:note.id})) {
+          deleted.push(note.id);
+          if (deleted.length > 50) deleted.shift();
+          showUndo();
+        }
+        remove.disabled = false;
+      };
+      list.append(card);
+    }
+    list.scrollTop = previousScroll;
+    if (CSS.highlights) CSS.highlights.set('review', new Highlight(...ranges));
+    if (action === 'add') {
+      collapsed = false;
+      showPanel(true);
+      activate(entries.at(-1), true);
+    } else if (wide.matches && notes.length && !collapsed) {
+      showPanel(true);
+    }
+  }
+
+  async function update(action, data = {}) {
+    try {
+      const response = await fetch('/_comments', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({post:location.pathname, action, ...data})
+      });
+      if (!response.ok) throw Error(response.status);
+      render(await response.json(), action);
+      return true;
+    } catch (error) {
+      alert('Could not confirm comment operation. Check the local review server. ' + error);
+    }
+  }
+  input.onkeydown = e => {
+    if (e.ctrlKey && e.key === 'Enter' && !e.isComposing) {
+      e.preventDefault();
+      if (!e.repeat && !get('form button').disabled) form.requestSubmit();
+    }
+  };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if (!input.value.trim()) return;
+    get('form button').disabled = true;
+    if (await update('add',{...draft, comment:input.value.trim()})) {
+      window.getSelection().removeAllRanges();
+      dialog.close();
+    }
+    get('form button').disabled = false;
+  };
+  update('list');
+})();
+</script>
