@@ -1,0 +1,23 @@
+{% assign base = '/assets/posts/hopt/' | append: include.name %}
+{% assign still = base | append: '.png' | relative_url %}
+{% assign animation = base | append: '.gif' | relative_url %}
+<figure class="hopt-figure" id="figure-{{ include.id }}">
+  <a href="{% if include.motion %}{{ animation }}{% else %}{{ still }}{% endif %}" title="Open the full-size figure">
+    {% if include.motion %}
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="{{ still }}">
+      <img src="{{ animation }}" width="{{ include.width }}" height="{{ include.height }}"
+           loading="lazy" alt="{{ include.alt | escape }}">
+    </picture>
+    {% else %}
+    <img src="{{ still }}" width="{{ include.width }}" height="{{ include.height }}"
+         loading="lazy" alt="{{ include.alt | escape }}">
+    {% endif %}
+  </a>
+  <figcaption>
+    <span>{% if include.caption_title %}<strong>{{ include.caption_title | escape }}</strong> {% endif %}{{ include.caption | escape }}</span>
+    {% if include.motion %}
+    <button type="button" data-motion-toggle aria-controls="figure-{{ include.id }}" hidden>Stop animation</button>
+    {% endif %}
+  </figcaption>
+</figure>

@@ -1,0 +1,43 @@
+<figure class="hopt-figure" id="figure-9">
+  <div class="hopt-results">
+    <strong class="hopt-chart-title">Measured session cost reduction across 11 HOpt findings</strong>
+    <div class="hopt-description">Paired live API replay on each issue's triggering workload (fresh input, cache write, cache read, and output)</div>
+    <div class="hopt-filters" hidden>
+      <div role="group" aria-label="Filter by issue type" data-filter="kind">
+        <button type="button" value="" aria-pressed="true">All (11)</button>
+        <button type="button" value="bug" aria-pressed="false">Bug (5)</button>
+        <button type="button" value="opt" aria-pressed="false">Missed optimization (6)</button>
+      </div>
+      <div role="group" aria-label="Filter by harness" data-filter="harness">
+        <button type="button" value="" aria-pressed="true">All harnesses</button>
+        {% assign harnesses = site.data.hopt | map: 'harness' | uniq %}
+        {% for name in harnesses %}
+        <button type="button" value="{{ name | escape }}" aria-pressed="false">{{ name | escape }}</button>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="hopt-count" role="status" aria-live="polite">11 findings. Open a row for root cause details.</div>
+    {% for row in site.data.hopt %}
+    <details data-kind="{{ row.type }}" data-harness="{{ row.harness | escape }}">
+      <summary>
+        <span class="hopt-info">
+          <span class="hopt-label">{{ row.harness | escape }}</span>
+          {{ row.title | escape }}
+          <span class="hopt-condition">{{ row.condition | escape }}</span>
+        </span>
+        <span class="hopt-track" aria-hidden="true"><span style="width: {{ row.pct }}%"></span></span>
+        <span class="hopt-metric">{{ row.pct }}%<span>{{ row.model | escape }}</span></span>
+      </summary>
+      <div class="hopt-detail">
+        <strong>{{ row.typeLabel | escape }}</strong> · <code>{{ row.repo | escape }}</code><br>
+        {{ row.detail | escape }}
+      </div>
+    </details>
+    {% endfor %}
+    <div class="hopt-description">Savings reflect each issue's triggering workload rather than an average across all sessions.</div>
+  </div>
+  <figcaption>
+    <span>{{ include.caption | escape }}</span>
+    <a href="{{ '/assets/posts/hopt/results.png' | relative_url }}">Static chart</a>
+  </figcaption>
+</figure>

@@ -1,0 +1,86 @@
+/* Only the article's figures and the Mastra example use these styles. */
+.hopt-aside {
+  background: #f5f6fb;
+  border-left: 3px solid #8395c8;
+  margin: 1.5em 0;
+  padding: 1em 1.35em;
+  font-size: .95em;
+}
+.rp .rp-prose .hopt-aside p:last-child { margin-bottom: 0; }
+.hopt-figure { scroll-margin-top: 1rem; }
+.hopt-figure > a { display: block; cursor: zoom-in; }
+.hopt-figure img { width: 100%; border: 1px solid var(--rp-line); border-radius: 6px; }
+.hopt-figure figcaption {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .4rem 1rem;
+  font-size: 14px;
+}
+.hopt-figure [hidden] { display: none; }
+.hopt-figure button {
+  background: transparent;
+  font: inherit;
+  border: 1px solid #d7d5cd;
+  border-radius: 5px;
+  padding: 5px 9px;
+  color: var(--rp-ink);
+  cursor: pointer;
+}
+.hopt-figure button:hover { border-color: var(--rp-muted); }
+.hopt-figure :is(button, summary, a):focus-visible { outline: 2px solid var(--rp-link); outline-offset: 3px; }
+.hopt-results {
+  --paper: #faf9f5;
+  --line: #e6e2d8;
+  --muted: #57534c;
+  padding: clamp(12px, 2vw, 22px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: 15px/1.35 var(--rp-sans);
+}
+.hopt-chart-title { display: block; font-size: 20px; line-height: 1.15; }
+.hopt-description { color: var(--muted); font-size: 14px; margin-top: 6px; }
+.hopt-filters { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 18px 0 12px; }
+.hopt-filters [role="group"] { display: flex; flex-wrap: wrap; gap: 4px; }
+.hopt-filters button { padding: 6px 8px; font-size: 14px; }
+.hopt-filters [aria-pressed="true"] { background: var(--rp-ink); border-color: var(--rp-ink); color: white; }
+.hopt-count { margin: .7rem 0; font-size: 14px; color: var(--muted); }
+.hopt-results details { --tone: #5e8270; --dark: #254e3d; border-top: 1px solid var(--line); }
+.hopt-results details[data-kind="bug"] { --tone: #d97757; --dark: #933818; }
+.hopt-results summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26% 74px 10px;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 2px;
+  list-style: none;
+  cursor: pointer;
+}
+.hopt-results summary::-webkit-details-marker { display: none; }
+.hopt-results summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.hopt-results details[open] summary::after { transform: rotate(225deg); }
+.hopt-info, .hopt-metric { font-weight: 600; }
+.hopt-label { font-size: 13px; background: #efece3; border-radius: 4px; padding: 1px 5px; margin-right: 3px; white-space: nowrap; }
+.hopt-condition, .hopt-metric span { display: block; font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 4px; }
+.hopt-track { background: #ebe8df; height: 10px; border-radius: 2px; overflow: hidden; }
+.hopt-track span { display: block; height: 100%; background: var(--tone); }
+.hopt-metric { color: var(--dark); font-size: 17px; font-variant-numeric: tabular-nums; text-align: right; }
+.hopt-detail { background: white; border-left: 3px solid var(--tone); padding: 12px 14px; margin-bottom: 12px; }
+.hopt-results details:last-of-type { border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+@media (max-width: 700px) {
+  .hopt-results summary { grid-template-columns: 1fr 64px 10px; gap: 8px; }
+  .hopt-track { grid-column: 1 / -1; grid-row: 2; height: 6px; }
+}
+@media print {
+  .hopt-filters, .hopt-count, .hopt-figure button { display: none; }
+  .hopt-results details[hidden] { display: block; }
+}

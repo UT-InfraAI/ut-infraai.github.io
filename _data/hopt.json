@@ -1,0 +1,123 @@
+[
+  {
+    "harness": "Nanobot",
+    "repo": "HKUDS/nanobot",
+    "type": "bug",
+    "typeLabel": "Bug",
+    "title": "History cache marker stripped on tool-only turns",
+    "condition": "Long tool-only loops on the OpenAI-compatible route",
+    "detail": "The cleanup pass stripped empty text blocks while preparing the request, deleting the history cache marker attached to them on tool-only assistant turns.",
+    "model": "Opus 5.5",
+    "pct": 80.3
+  },
+  {
+    "harness": "OpenCode",
+    "repo": "anomalyco/opencode",
+    "type": "opt",
+    "typeLabel": "Missed optimization",
+    "title": "Warm tool catalog not shared across project switches",
+    "condition": "Switching between projects that share a warm catalog",
+    "detail": "Switching between projects did not reuse the warm tool catalog across sessions, forcing fresh prefix writes whenever users moved between projects.",
+    "model": "Opus 5.5",
+    "pct": 59.8
+  },
+  {
+    "harness": "Qwen Code",
+    "repo": "QwenLM/qwen-code",
+    "type": "opt",
+    "typeLabel": "Missed optimization",
+    "title": "Follow-up suggestion fork turned thinking off",
+    "condition": "Suggestion forks with thinking enabled (Claude 4.x)",
+    "detail": "The follow-up suggestion helper forked the conversation with thinking disabled. On Claude 4.x models, changing the thinking setting invalidates the cached parent prefix.",
+    "model": "Opus 4.5",
+    "pct": 29.8
+  },
+  {
+    "harness": "Qwen Code",
+    "repo": "QwenLM/qwen-code",
+    "type": "bug",
+    "typeLabel": "Bug",
+    "title": "Cache marker skipped on trailing image or PDF",
+    "condition": "Turns ending with media in ACP, serve, or SDK mode",
+    "detail": "The Anthropic cache-marker pass only checked for text and tool-result blocks, skipping trailing image and PDF blocks even though Anthropic supports caching media.",
+    "model": "Opus 5.5",
+    "pct": 25.9
+  },
+  {
+    "harness": "OpenCode",
+    "repo": "anomalyco/opencode",
+    "type": "bug",
+    "typeLabel": "Bug",
+    "title": "Tail marker placed before trailing image attachment",
+    "condition": "Follow-up turn after an image attachment",
+    "detail": "The tail cache marker landed on the last text part instead of the trailing attachment, leaving the media block uncached on follow-up turns.",
+    "model": "Opus 5.5",
+    "pct": 22.6
+  },
+  {
+    "harness": "pi",
+    "repo": "earendil-works/pi",
+    "type": "opt",
+    "typeLabel": "Missed optimization",
+    "title": "Single tail marker missed 20-block lookback window",
+    "condition": "26 new non-tool blocks appended in one turn",
+    "detail": "With only a single tail marker, appending more than 20 blocks in one turn pushed the previous cache entry outside Anthropic's lookback window.",
+    "model": "Opus 5.5",
+    "pct": 20.0
+  },
+  {
+    "harness": "Qwen Code",
+    "repo": "QwenLM/qwen-code",
+    "type": "bug",
+    "typeLabel": "Bug",
+    "title": "Unsaved date reminder shifted prefix on resume",
+    "condition": "Resuming the same session twice within 5 minutes",
+    "detail": "Resuming a session injected a date reminder without persisting it into history, shifting the prefix bytes on the next resume.",
+    "model": "Opus 5.5",
+    "pct": 19.8
+  },
+  {
+    "harness": "Qwen Code",
+    "repo": "QwenLM/qwen-code",
+    "type": "opt",
+    "typeLabel": "Missed optimization",
+    "title": "Large @-file batch pushed past 20-block lookback",
+    "condition": "At least nine @-file attachments in one turn",
+    "detail": "Attaching nine or more files with @-references added enough blocks in one turn to push the previous cache marker beyond Anthropic's 20-block lookback limit.",
+    "model": "Opus 5.5",
+    "pct": 18.7
+  },
+  {
+    "harness": "Qwen Code",
+    "repo": "QwenLM/qwen-code",
+    "type": "opt",
+    "typeLabel": "Missed optimization",
+    "title": "Memory extractor omitted inherited-history marker",
+    "condition": "Automatic memory extraction on the first 40 entries",
+    "detail": "The background memory extractor did not place a cache marker at the end of inherited history, missing reuse of the shared conversation prefix.",
+    "model": "Opus 5.5",
+    "pct": 14.5
+  },
+  {
+    "harness": "Qwen Code",
+    "repo": "QwenLM/qwen-code",
+    "type": "opt",
+    "typeLabel": "Missed optimization",
+    "title": "40-entry sliding window on forked history",
+    "condition": "Forked history past 40 entries (after thinking fix)",
+    "detail": "Forked sessions sliced conversation history to the last 40 entries, shifting earlier messages forward and invalidating the prefix on every new turn.",
+    "model": "Opus 5.5",
+    "pct": 9.8
+  },
+  {
+    "harness": "Qwen Code",
+    "repo": "QwenLM/qwen-code",
+    "type": "bug",
+    "typeLabel": "Bug",
+    "title": "Compaction capped thinking budget at 19,999 tokens",
+    "condition": "Compaction turns on Claude 4.x",
+    "detail": "Cache-sharing compaction requests capped the thinking budget at 19,999 tokens instead of matching the main loop's budget, breaking prefix reuse on Claude 4.x.",
+    "model": "Opus 4.5",
+    "pct": 5.8
+  }
+]
